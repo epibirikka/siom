@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-#define SIOM_MAX_DEPTH (8)
+#define SIOM_MAX_DEPTH (512)
 
 enum siom_type
 {
