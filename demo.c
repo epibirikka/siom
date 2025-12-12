@@ -82,14 +82,12 @@ int main()
     printf("-> ");
     if (fgets(buffer, INPUT_SIZE, stdin) == NULL)
       break;
-    length = strlen(buffer) - 1;
-
 
     siom_set_pool(&reader, node_pool, NODE_LIMIT);
-    const siom_node *root = siom_read(&reader, buffer, length);
+    const siom_node *root = siom_read(&reader, buffer);
 
-    printf("got %zu/%d characters\n" "created %zu nodes\n", 
-        length, INPUT_SIZE, reader.count);
+    printf("created %zu nodes\n", 
+        reader.count);
 
     printf("walking list:\n");
     walk_tree(root, stdout, 0);

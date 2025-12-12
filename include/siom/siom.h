@@ -57,7 +57,6 @@ void siom_set_pool(siom_reader *r, siom_node *pool_start, size_t count);
 void siom_default_reader(siom_reader *r);
 
 /* assumes that source is the full data instead of partial data */
-siom_node *siom_read(siom_reader *r, const char *source, 
-    size_t source_size);
+siom_node *siom_read(siom_reader *r, const char *source);
 
 #endif

@@ -299,17 +299,21 @@ static int c_identifier(char c)
 
 static const siom_node NEW_LIST = {.type=SIOM_LIST};
 
-siom_node *siom_read(siom_reader *r, const char *source, 
-    size_t source_size)
+static const char *skim_comment(const char *p)
+{
+  for (; p != NULL; p++)
+    if (*p == '\n' || *p == '\0') return p;
+  return NULL;
+}
+
+siom_node *siom_read(siom_reader *r, const char *source)
 {
   if (r == NULL) return NULL;
   if (source == NULL) return NULL;
 
   r->count = 0; /* reset new pool index counter */
-  if (source_size <= 0) return NULL;
 
   const char *start = source;
-  const char *end = source + source_size;
   const char *p = start;
 
   siom_node *main = new_node(r, NEW_LIST);
@@ -322,7 +326,7 @@ siom_node *siom_read(siom_reader *r, const char *source,
   };
 
   /* TODO link nodes after creating them */
-  siom_node *parentstack[SIOM_MAX_DEPTH] = {};
+  siom_node *parentstack[SIOM_MAX_DEPTH+1] = {}; /* fencepost error prevention */
   char liststack[SIOM_MAX_DEPTH] = {};
   size_t listdepth = 0;
 
@@ -338,8 +342,6 @@ reentry:
 
   for (; p != NULL ;)
   {
-    if (p >= end) goto done;
-
     switch (*p)
     {
       case '\0': goto done;
@@ -353,6 +355,16 @@ reentry:
       case '\t':
       case '\r':
         goto proceed;
+
+      /* comment */
+      case '#':
+        p = skim_comment(p);
+        break;
+      /* string */
+      case '\'':
+      case '"':
+        fprintf(stderr, "TODO string and multiline strings\n");
+        return NULL;
 
       case '(':
         if (openclose == '\0') openclose = ')';
